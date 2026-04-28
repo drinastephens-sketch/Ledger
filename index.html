@@ -4,21 +4,61 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>LEDGER</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.development.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#080b12;color:#e2ede9;font-family:'Courier New',monospace;min-height:100vh}
+.header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #1a2535;position:sticky;top:0;background:rgba(8,11,18,0.95);z-index:20}
+.logo{font-size:16px;font-weight:700;letter-spacing:0.2em;color:#0fd4c4}
+nav{display:flex;gap:6px;align-items:center}
+.nb{background:none;border:none;border-bottom:2px solid transparent;color:#4a6070;cursor:pointer;font-size:11px;padding:5px 10px;font-family:inherit;letter-spacing:0.08em;text-transform:uppercase}
+.nb.on{color:#e2ede9;background:#111927;border-bottom-color:#0fd4c4}
+.addbtn{background:linear-gradient(135deg,#0fd4c4,#0a8f85);color:#080b12;border:none;border-radius:7px;padding:7px 14px;font-weight:700;font-size:11px;cursor:pointer;font-family:inherit}
+.monthrow{display:flex;align-items:center;justify-content:center;gap:16px;padding:14px 0 6px}
+.arw{background:none;border:1px solid #1a2535;color:#0fd4c4;border-radius:5px;width:30px;height:30px;font-size:16px;cursor:pointer}
+.ml{font-size:13px;letter-spacing:0.18em;text-transform:uppercase;min-width:120px;text-align:center}
+main{max-width:900px;margin:0 auto;padding:8px 16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.card{background:#0e1420;border-radius:12px;padding:14px;border:1px solid #1a2535}
+.clabel{font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#4a6070;margin-bottom:8px}
+.cval{font-size:18px;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.panel{background:#0e1420;border-radius:12px;padding:16px;border:1px solid #1a2535}
+.ptitle{font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:#4a6070;margin-bottom:14px}
+.txrow{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.catrow{display:flex;align-items:center;gap:8px;margin-bottom:11px}
+.bar{height:2px;background:#1a2535;border-radius:99px;margin-top:3px}
+.barfill{height:100%;border-radius:99px}
+.formcard{max-width:480px;margin:12px auto;background:#0e1420;border-radius:16px;padding:24px 20px;border:1px solid #1a2535}
+.flabel{font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:#4a6070;margin-bottom:6px;margin-top:12px;display:block}
+input[type=text],input[type=number],input[type=date]{width:100%;background:#111927;border:1px solid #1a2535;border-radius:8px;color:#e2ede9;font-size:12px;padding:10px 12px;outline:none;font-family:inherit}
 input[type=date]{color-scheme:dark}
 input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+.typetog{display:flex;gap:8px;margin-bottom:14px}
+.typebtn{flex:1;padding:10px;border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:700;border:1px solid #1a2535;background:#111927;color:#4a6070}
+.catgrid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.catchip{border-radius:16px;padding:5px 11px;font-size:10px;cursor:pointer;font-family:inherit;border:1px solid #1a2535;background:#111927;color:#4a6070}
+.amtrow{display:flex;align-items:center;background:#111927;border-radius:8px;border:1px solid #1a2535;overflow:hidden;margin-bottom:12px}
+.amtsym{padding:0 12px;font-size:16px;font-weight:700}
+.amtinput{flex:1;background:none;border:none;color:#e2ede9;font-size:20px;padding:11px 12px 11px 0;outline:none;font-family:inherit;font-weight:700}
+.formbtns{display:flex;gap:10px;margin-top:20px}
+.cancelbtn{flex:1;background:#111927;border:1px solid #1a2535;color:#4a6070;border-radius:8px;padding:11px;cursor:pointer;font-size:11px;font-family:inherit}
+.savebtn{flex:2;background:linear-gradient(135deg,#0fd4c4,#0a8f85);border:none;color:#080b12;border-radius:8px;padding:11px;font-weight:700;cursor:pointer;font-size:12px;font-family:inherit}
+.delbtn-small{background:none;border:1px solid #1a2535;color:#4a6070;cursor:pointer;font-size:10px;padding:3px 8px;border-radius:5px;font-family:inherit}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:50}
+.modal{background:#0e1420;border-radius:14px;padding:28px 24px;width:280px;border:1px solid #1a2535}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111927;border:1px solid rgba(15,212,196,0.3);border-radius:24px;padding:9px 20px;font-size:11px;color:#0fd4c4;z-index:99;pointer-events:none}
+.histrow{display:flex;align-items:center;gap:10px;padding:11px 14px;background:#0e1420;border-radius:10px;margin-bottom:7px;border:1px solid #1a2535}
+.seeall{background:none;border:none;color:#0fd4c4;cursor:pointer;font-size:10px;padding:0;font-family:inherit;margin-top:4px}
+.err{color:#ff4f8b;font-size:11px;margin-top:10px}
+.chartbar{display:flex;gap:8px;height:120px;align-items:flex-end}
+.chartcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.chartbars{width:100%;display:flex;gap:2px;align-items:flex-end;height:90px;justify-content:center}
 </style>
 </head>
 <body>
-<div id="root"></div>
-<script type="text/babel" data-presets="react">
-const {useState,useMemo,useEffect,useRef}=React;
-const T="#0fd4c4",P="#ff4f8b",TD="#0a8f85",PD="#c2285e",BG="#080b12",CA="#0e1420",CB="#111927",BO="#1a2535",TX="#e2ede9",MU="#4a6070";
+<div id="app"></div>
+<script>
+const T="#0fd4c4",P="#ff4f8b",TD="#0a8f85",PD="#c2285e",BG="#080b12";
 const MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const CATS={income:["Salary","Freelance","Side Hustle","Gift","Other Income"],expense:["Housing","Food & Dining","Transport","Shopping","Entertainment","Health","Utilities","Subscriptions","Other"]};
 const IC={"Salary":"💼","Freelance":"💻","Side Hustle":"🔥","Gift":"🎁","Other Income":"💰","Housing":"🏠","Food & Dining":"🍽️","Transport":"🚗","Shopping":"🛍️","Entertainment":"🎬","Health":"💊","Utilities":"⚡","Subscriptions":"📱","Other":"📦"};
@@ -44,212 +84,279 @@ const SD=[
 {id:uid(),type:"expense",category:"Food & Dining",amount:310,note:"Groceries",date:"2026-02-10"},
 {id:uid(),type:"income",category:"Salary",amount:3800,note:"Monthly pay",date:"2026-01-15"},
 {id:uid(),type:"expense",category:"Housing",amount:1250,note:"Rent",date:"2026-01-01"},
-{id:uid(),type:"expense",category:"Shopping",amount:440,note:"New Year sales",date:"2026-01-05"},
+{id:uid(),type:"expense",category:"Shopping",amount:440,note:"New Year",date:"2026-01-05"},
 ];
 function load(){try{const r=localStorage.getItem(SK);if(r)return JSON.parse(r);}catch(e){}return SD;}
 function save(t){try{localStorage.setItem(SK,JSON.stringify(t));}catch(e){}}
 
-function Chart({transactions}){
-  const now=new Date(),months=[];
-  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({m:d.getMonth(),y:d.getFullYear(),lb:MO[d.getMonth()]});}
-  const data=months.map(({m,y,lb})=>{
-    const tx=transactions.filter(t=>{const d=new Date(t.date);return d.getMonth()===m&&d.getFullYear()===y;});
-    const inc=tx.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
-    const exp=tx.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
-    return{lb,inc,exp,net:inc-exp};
-  });
-  const mx=Math.max(...data.flatMap(d=>[d.inc,d.exp]),1);
-  return(
-    <div style={{background:CA,borderRadius:16,padding:"20px",border:`1px solid ${BO}`,marginBottom:16}}>
-      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
-        <span style={{fontSize:11,letterSpacing:"0.15em",textTransform:"uppercase",color:MU}}>6-Month Overview</span>
-        <div style={{display:"flex",gap:12}}>
-          <span style={{fontSize:11,color:T}}>█ Income</span>
-          <span style={{fontSize:11,color:P}}>█ Expenses</span>
-        </div>
-      </div>
-      <div style={{display:"flex",gap:8,height:120,alignItems:"flex-end"}}>
-        {data.map(({lb,inc,exp,net})=>(
-          <div key={lb} style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",gap:4,height:"100%",justifyContent:"flex-end"}}>
-            <div style={{width:"100%",display:"flex",gap:2,alignItems:"flex-end",height:90,justifyContent:"center"}}>
-              <div style={{flex:1,maxWidth:18,height:`${(inc/mx)*100}%`,minHeight:inc>0?2:0,background:`linear-gradient(to top,${TD},${T})`,borderRadius:"3px 3px 0 0"}}/>
-              <div style={{flex:1,maxWidth:18,height:`${(exp/mx)*100}%`,minHeight:exp>0?2:0,background:`linear-gradient(to top,${PD},${P})`,borderRadius:"3px 3px 0 0"}}/>
-            </div>
-            <div style={{fontSize:9,color:net>=0?T:P,fontWeight:700}}>{net>=0?"+":""}{fc(net)}</div>
-            <div style={{fontSize:9,color:MU}}>{lb}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+let state={
+  txs:load(),view:"dash",fm:new Date().getMonth(),fy:new Date().getFullYear(),
+  form:{type:"expense",cat:"",amt:"",note:"",date:new Date().toISOString().slice(0,10)},
+  err:"",del:null,toast:"",toastTimer:null
+};
+
+function setState(patch){
+  Object.assign(state,typeof patch==="function"?patch(state):patch);
+  render();
 }
 
-function App(){
-  const [txs,setTxs]=useState(load);
-  const [view,setView]=useState("dash");
-  const [fm,setFm]=useState(new Date().getMonth());
-  const [fy,setFy]=useState(new Date().getFullYear());
-  const [form,setForm]=useState({type:"expense",cat:"",amt:"",note:"",date:new Date().toISOString().slice(0,10)});
-  const [err,setErr]=useState("");
-  const [del,setDel]=useState(null);
-  const [toast,setToast]=useState("");
-  const tt=useRef(null);
-  useEffect(()=>{save(txs);},[txs]);
-  const showToast=m=>{setToast(m);clearTimeout(tt.current);tt.current=setTimeout(()=>setToast(""),2500);};
-  const filt=useMemo(()=>txs.filter(t=>{const d=new Date(t.date);return d.getMonth()===fm&&d.getFullYear()===fy;}),[txs,fm,fy]);
+function showToast(msg){
+  clearTimeout(state.toastTimer);
+  const t=setTimeout(()=>setState({toast:""}),2500);
+  setState({toast:msg,toastTimer:t});
+}
+
+function h(tag,attrs,...children){
+  const el=document.createElement(tag);
+  if(attrs)Object.entries(attrs).forEach(([k,v])=>{
+    if(k==="style"&&typeof v==="object")Object.assign(el.style,v);
+    else if(k.startsWith("on"))el.addEventListener(k.slice(2).toLowerCase(),v);
+    else if(k==="className")el.className=v;
+    else el.setAttribute(k,v);
+  });
+  children.flat().forEach(c=>{
+    if(c==null||c===false)return;
+    el.appendChild(typeof c==="string"||typeof c==="number"?document.createTextNode(c):c);
+  });
+  return el;
+}
+
+function getFiltered(){
+  return state.txs.filter(t=>{const d=new Date(t.date);return d.getMonth()===state.fm&&d.getFullYear()===state.fy;});
+}
+
+function renderDash(){
+  const filt=getFiltered();
   const inc=filt.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
   const exp=filt.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
   const net=inc-exp;
   const sr=inc>0?Math.round((net/inc)*100):0;
   const bp=inc>0?Math.min((exp/inc)*100,100):0;
-  const ebc=useMemo(()=>{const m={};filt.filter(t=>t.type==="expense").forEach(t=>{m[t.category]=(m[t.category]||0)+t.amount;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);},[filt]);
-  const add=()=>{
-    if(!form.cat)return setErr("Pick a category.");
-    if(!form.amt||isNaN(+form.amt)||+form.amt<=0)return setErr("Enter a valid amount.");
-    setTxs(p=>[{type:form.type,category:form.cat,amount:parseFloat(form.amt),note:form.note,date:form.date,id:uid()},...p]);
-    setForm({type:"expense",cat:"",amt:"",note:"",date:new Date().toISOString().slice(0,10)});
-    setErr("");setView("dash");showToast("Saved ✓");
-  };
-  const doDelete=id=>{setTxs(p=>p.filter(t=>t.id!==id));setDel(null);showToast("Deleted");};
-  const prev=()=>{if(fm===0){setFm(11);setFy(y=>y-1);}else setFm(m=>m-1);};
-  const next=()=>{if(fm===11){setFm(0);setFy(y=>y+1);}else setFm(m=>m+1);};
+  const ebc={};filt.filter(t=>t.type==="expense").forEach(t=>{ebc[t.category]=(ebc[t.category]||0)+t.amount;});
+  const ebcArr=Object.entries(ebc).sort((a,b)=>b[1]-a[1]);
   const rec=[...filt].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5);
-  const ml=`${MO[fm]} ${fy}`;
-  const s=(o)=>({...o});
-  return(
-    <div style={{minHeight:"100vh",background:BG,color:TX,fontFamily:"'Courier New',monospace",paddingBottom:60}}>
-      <header style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"16px 20px",borderBottom:`1px solid ${BO}`,position:"sticky",top:0,background:"rgba(8,11,18,0.95)",zIndex:20}}>
-        <span style={{fontSize:16,fontWeight:700,letterSpacing:"0.2em",color:T}}>◈ LEDGER</span>
-        <nav style={{display:"flex",gap:6}}>
-          {[["dash","Overview"],["charts","Charts"],["hist","History"]].map(([v,l])=>(
-            <button key={v} onClick={()=>setView(v)} style={{background:view===v?CB:"none",border:"none",borderBottom:`2px solid ${view===v?T:"transparent"}`,color:view===v?TX:MU,cursor:"pointer",fontSize:11,padding:"5px 10px",fontFamily:"inherit",letterSpacing:"0.08em",textTransform:"uppercase"}}>{l}</button>
-          ))}
-          <button onClick={()=>{setView("add");setErr("");}} style={{background:`linear-gradient(135deg,${T},${TD})`,color:BG,border:"none",borderRadius:7,padding:"7px 14px",fontWeight:700,fontSize:11,cursor:"pointer",fontFamily:"inherit",marginLeft:4}}>+ Add</button>
-        </nav>
-      </header>
-      <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:16,padding:"14px 0 6px"}}>
-        <button onClick={prev} style={{background:"none",border:`1px solid ${BO}`,color:T,borderRadius:5,width:30,height:30,fontSize:16,cursor:"pointer"}}>‹</button>
-        <span style={{fontSize:13,letterSpacing:"0.18em",textTransform:"uppercase",minWidth:120,textAlign:"center"}}>{ml}</span>
-        <button onClick={next} style={{background:"none",border:`1px solid ${BO}`,color:T,borderRadius:5,width:30,height:30,fontSize:16,cursor:"pointer"}}>›</button>
-      </div>
-      <main style={{maxWidth:900,margin:"0 auto",padding:"8px 16px"}}>
-        {view==="dash"&&(
-          <div>
-            <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10,marginBottom:14}}>
-              {[{l:"Income",v:inc,c:T},{l:"Expenses",v:exp,c:P},{l:"Net",v:net,c:net>=0?T:P},{l:"Savings",v:sr,c:"#c5a3ff",pct:true}].map(({l,v,c,pct})=>(
-                <div key={l} style={{background:CA,borderRadius:12,padding:"14px",border:`1px solid ${BO}`,borderTop:`2px solid ${c}`}}>
-                  <div style={{fontSize:9,letterSpacing:"0.15em",textTransform:"uppercase",color:MU,marginBottom:8}}>{l}</div>
-                  <div style={{fontSize:18,fontWeight:700,color:c}}>{pct?`${v}%`:ff(v)}</div>
-                </div>
-              ))}
-            </div>
-            {inc>0&&<div style={{background:CA,borderRadius:12,padding:"14px 16px",border:`1px solid ${BO}`,marginBottom:14}}>
-              <div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}>
-                <span style={{fontSize:9,letterSpacing:"0.15em",textTransform:"uppercase",color:MU}}>Budget Used</span>
-                <span style={{fontSize:10,color:bp>85?P:bp>65?"#ffd166":T}}>{Math.round(bp)}% · {ff(inc-exp)} left</span>
-              </div>
-              <div style={{height:4,background:BO,borderRadius:99}}>
-                <div style={{height:"100%",width:`${bp}%`,borderRadius:99,background:bp>85?`linear-gradient(90deg,${PD},${P})`:bp>65?"linear-gradient(90deg,#c07d00,#ffd166)":`linear-gradient(90deg,${TD},${T})`}}/>
-              </div>
-            </div>}
-            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
-              <div style={{background:CA,borderRadius:12,padding:"16px",border:`1px solid ${BO}`}}>
-                <div style={{fontSize:9,letterSpacing:"0.15em",textTransform:"uppercase",color:MU,marginBottom:14}}>Spending</div>
-                {ebc.length===0&&<p style={{color:MU,fontSize:12}}>No expenses.</p>}
-                {ebc.map(([cat,amt])=>(
-                  <div key={cat} style={{display:"flex",alignItems:"center",gap:8,marginBottom:11}}>
-                    <span style={{fontSize:14,width:22}}>{IC[cat]||"📦"}</span>
-                    <div style={{flex:1}}>
-                      <div style={{display:"flex",justifyContent:"space-between",marginBottom:3}}>
-                        <span style={{fontSize:11}}>{cat}</span><span style={{fontSize:11,color:MU}}>{ff(amt)}</span>
-                      </div>
-                      <div style={{height:2,background:BO,borderRadius:99}}>
-                        <div style={{height:"100%",width:`${Math.min((amt/exp)*100,100)}%`,background:`linear-gradient(90deg,${PD},${P})`,borderRadius:99}}/>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div style={{background:CA,borderRadius:12,padding:"16px",border:`1px solid ${BO}`}}>
-                <div style={{fontSize:9,letterSpacing:"0.15em",textTransform:"uppercase",color:MU,marginBottom:14}}>Recent</div>
-                {rec.length===0&&<p style={{color:MU,fontSize:12}}>No transactions.</p>}
-                {rec.map(t=>(
-                  <div key={t.id} style={{display:"flex",alignItems:"center",gap:8,marginBottom:12}}>
-                    <span style={{fontSize:14,width:22}}>{IC[t.category]||"💳"}</span>
-                    <div style={{flex:1}}><div style={{fontSize:11}}>{t.category}</div><div style={{fontSize:9,color:MU}}>{t.note||t.date}</div></div>
-                    <span style={{fontSize:12,fontWeight:700,color:t.type==="income"?T:P}}>{t.type==="income"?"+":"-"}{ff(t.amount)}</span>
-                  </div>
-                ))}
-                {filt.length>5&&<button onClick={()=>setView("hist")} style={{background:"none",border:"none",color:T,cursor:"pointer",fontSize:10,padding:0,fontFamily:"inherit"}}>See all →</button>}
-              </div>
-            </div>
-          </div>
-        )}
-        {view==="charts"&&<Chart transactions={txs}/>}
-        {view==="add"&&(
-          <div style={{maxWidth:480,margin:"12px auto",background:CA,borderRadius:16,padding:"24px 20px",border:`1px solid ${BO}`}}>
-            <div style={{fontSize:13,letterSpacing:"0.15em",textTransform:"uppercase",marginBottom:20}}>New Transaction</div>
-            <div style={{display:"flex",gap:8,marginBottom:18}}>
-              {["expense","income"].map(tp=>(
-                <button key={tp} onClick={()=>setForm(f=>({...f,type:tp,cat:""}))} style={{flex:1,padding:10,background:form.type===tp?(tp==="expense"?"rgba(255,79,139,0.12)":"rgba(15,212,196,0.12)"):CB,border:`1px solid ${form.type===tp?(tp==="expense"?P:T):BO}`,borderRadius:8,color:form.type===tp?(tp==="expense"?P:T):MU,fontSize:12,cursor:"pointer",fontFamily:"inherit",fontWeight:700}}>
-                  {tp==="expense"?"💸 Expense":"💵 Income"}
-                </button>
-              ))}
-            </div>
-            <div style={{fontSize:9,letterSpacing:"0.12em",textTransform:"uppercase",color:MU,marginBottom:6}}>Category</div>
-            <div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:14}}>
-              {CATS[form.type].map(c=>(
-                <button key={c} onClick={()=>setForm(f=>({...f,cat:c}))} style={{background:form.cat===c?(form.type==="expense"?"rgba(255,79,139,0.15)":"rgba(15,212,196,0.15)"):CB,border:`1px solid ${form.cat===c?(form.type==="expense"?P:T):BO}`,borderRadius:16,padding:"5px 11px",fontSize:10,color:form.cat===c?(form.type==="expense"?P:T):MU,cursor:"pointer",fontFamily:"inherit"}}>
-                  {IC[c]} {c}
-                </button>
-              ))}
-            </div>
-            <div style={{fontSize:9,letterSpacing:"0.12em",textTransform:"uppercase",color:MU,marginBottom:6}}>Amount</div>
-            <div style={{display:"flex",alignItems:"center",background:CB,borderRadius:8,border:`1px solid ${BO}`,overflow:"hidden",marginBottom:12}}>
-              <span style={{padding:"0 12px",color:form.type==="expense"?P:T,fontSize:16,fontWeight:700}}>$</span>
-              <input type="number" min="0" step="0.01" placeholder="0.00" value={form.amt} onChange={e=>setForm(f=>({...f,amt:e.target.value}))} style={{flex:1,background:"none",border:"none",color:TX,fontSize:20,padding:"11px 12px 11px 0",outline:"none",fontFamily:"inherit",fontWeight:700}}/>
-            </div>
-            <div style={{fontSize:9,letterSpacing:"0.12em",textTransform:"uppercase",color:MU,marginBottom:6}}>Date</div>
-            <input type="date" value={form.date} onChange={e=>setForm(f=>({...f,date:e.target.value}))} style={{width:"100%",background:CB,border:`1px solid ${BO}`,borderRadius:8,color:TX,fontSize:12,padding:"10px 12px",outline:"none",fontFamily:"inherit",marginBottom:12}}/>
-            <div style={{fontSize:9,letterSpacing:"0.12em",textTransform:"uppercase",color:MU,marginBottom:6}}>Note (optional)</div>
-            <input type="text" placeholder="What was this for?" value={form.note} onChange={e=>setForm(f=>({...f,note:e.target.value}))} style={{width:"100%",background:CB,border:`1px solid ${BO}`,borderRadius:8,color:TX,fontSize:12,padding:"10px 12px",outline:"none",fontFamily:"inherit"}}/>
-            {err&&<p style={{color:P,fontSize:11,marginTop:10}}>{err}</p>}
-            <div style={{display:"flex",gap:10,marginTop:20}}>
-              <button onClick={()=>setView("dash")} style={{flex:1,background:CB,border:`1px solid ${BO}`,color:MU,borderRadius:8,padding:11,cursor:"pointer",fontSize:11,fontFamily:"inherit"}}>Cancel</button>
-              <button onClick={add} style={{flex:2,background:`linear-gradient(135deg,${T},${TD})`,border:"none",color:BG,borderRadius:8,padding:11,fontWeight:700,cursor:"pointer",fontSize:12,fontFamily:"inherit",boxShadow:`0 0 16px rgba(15,212,196,0.3)`}}>Save Transaction</button>
-            </div>
-          </div>
-        )}
-        {view==="hist"&&(
-          <div style={{maxWidth:640,margin:"8px auto"}}>
-            <div style={{fontSize:9,letterSpacing:"0.15em",textTransform:"uppercase",color:MU,marginBottom:14}}>{ml} · {filt.length} transactions</div>
-            {filt.length===0&&<p style={{color:MU,fontSize:12}}>No transactions.</p>}
-            {[...filt].sort((a,b)=>new Date(b.date)-new Date(a.date)).map(t=>(
-              <div key={t.id} style={{display:"flex",alignItems:"center",gap:10,padding:"11px 14px",background:CA,borderRadius:10,marginBottom:7,border:`1px solid ${BO}`,borderLeft:`3px solid ${t.type==="income"?T:P}`}}>
-                <span style={{fontSize:14,width:22}}>{IC[t.category]||"💳"}</span>
-                <div style={{flex:1}}>
-                  <div style={{fontSize:11}}>{t.category}{t.note&&<span style={{color:MU}}> · {t.note}</span>}</div>
-                  <div style={{fontSize:9,color:MU,marginTop:2}}>{t.date}</div>
-                </div>
-                <span style={{fontSize:12,fontWeight:700,color:t.type==="income"?T:P,minWidth:70,textAlign:"right"}}>{t.type==="income"?"+":"-"}{ff(t.amount)}</span>
-                <button onClick={()=>setDel(t.id)} style={{background:"none",border:`1px solid ${BO}`,color:MU,cursor:"pointer",fontSize:10,padding:"3px 8px",borderRadius:5,fontFamily:"inherit"}}>✕</button>
-              </div>
-            ))}
-          </div>
-        )}
-      </main>
-      {del&&(
-        <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.8)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:50}}>
-          <div style={{background:CA,borderRadius:14,padding:"28px 24px",width:280,border:`1px solid ${BO}`}}>
-            <p style={{margin:"0 0 20px",fontSize:13}}>Delete this transaction?</p>
-            <div style={{display:"flex",gap:10}}>
-              <button onClick={()=>setDel(null)} style={{flex:1,background:CB,border:`1px solid ${BO}`,color:MU,borderRadius:8,padding:11,cursor:"pointer",fontSize:11,fontFamily:"inherit"}}>Cancel</button>
-              <button onClick={()=>doDelete(del)} style={{flex:1,background:`linear-gradient(135deg,${PD},${P})`,border:"none",color:"#fff",borderRadius:8,padding:11,fontWeight:700,cursor:"pointer",fontSize:11,fontFamily:"inherit"}}>Delete</button>
-            </div>
-          </div>
-        </div>
-      )}
-      {toast&&<div style={{position:"fixed",bottom:24,left:"50%",transform:"translateX(-50%)",background:CB,border:`1px solid ${T}55`,borderRadius:24,padding:"9px 20px",fontSize:11,color:T,zIndex:99,pointerEvents:"none"}}>{toast}</div>}
-    </div>
+
+  const cards=h("div",{className:"grid4"},
+    ...[{l:"Income",v:inc,c:T},{l:"Expenses",v:exp,c:P},{l:"Net",v:net,c:net>=0?T:P},{l:"Savings",v:sr,c:"#c5a3ff",pct:true}].map(({l,v,c,pct})=>
+      h("div",{className:"card",style:{borderTop:`2px solid ${c}`}},
+        h("div",{className:"clabel"},l),
+        h("div",{className:"cval",style:{color:c}},pct?`${v}%`:ff(v))
+      )
+    )
+  );
+
+  const budgetBar=inc>0?h("div",{className:"card",style:{marginBottom:"14px"}},
+    h("div",{style:{display:"flex",justifyContent:"space-between",marginBottom:"8px"}},
+      h("span",{className:"clabel"},"Budget Used"),
+      h("span",{style:{fontSize:"10px",color:bp>85?P:bp>65?"#ffd166":T}},`${Math.round(bp)}% · ${ff(inc-exp)} left`)
+    ),
+    h("div",{style:{height:"4px",background:"#1a2535",borderRadius:"99px"}},
+      h("div",{style:{height:"100%",width:`${bp}%`,borderRadius:"99px",background:bp>85?`linear-gradient(90deg,${PD},${P})`:bp>65?"linear-gradient(90deg,#c07d00,#ffd166)":`linear-gradient(90deg,${TD},${T})`}})
+    )
+  ):null;
+
+  const spendPanel=h("div",{className:"panel"},
+    h("div",{className:"ptitle"},"Spending"),
+    ebcArr.length===0?h("p",{style:{color:"#4a6070",fontSize:"12px"}},"No expenses."):
+    h("div",null,...ebcArr.map(([cat,amt])=>
+      h("div",{className:"catrow"},
+        h("span",{style:{fontSize:"14px",width:"22px"}},IC[cat]||"📦"),
+        h("div",{style:{flex:"1"}},
+          h("div",{style:{display:"flex",justifyContent:"space-between"}},
+            h("span",{style:{fontSize:"11px"}},cat),
+            h("span",{style:{fontSize:"11px",color:"#4a6070"}},ff(amt))
+          ),
+          h("div",{className:"bar"},h("div",{className:"barfill",style:{width:`${Math.min((amt/exp)*100,100)}%`,background:`linear-gradient(90deg,${PD},${P})`}}))
+        )
+      )
+    ))
+  );
+
+  const recentPanel=h("div",{className:"panel"},
+    h("div",{className:"ptitle"},"Recent"),
+    rec.length===0?h("p",{style:{color:"#4a6070",fontSize:"12px"}},"No transactions."):
+    h("div",null,...rec.map(t=>
+      h("div",{className:"txrow"},
+        h("span",{style:{fontSize:"14px",width:"22px"}},IC[t.category]||"💳"),
+        h("div",{style:{flex:"1"}},
+          h("div",{style:{fontSize:"11px"}},t.category),
+          h("div",{style:{fontSize:"9px",color:"#4a6070"}},t.note||t.date)
+        ),
+        h("span",{style:{fontSize:"12px",fontWeight:"700",color:t.type==="income"?T:P}},(t.type==="income"?"+":"-")+ff(t.amount))
+      )
+    )),
+    filt.length>5?h("button",{className:"seeall",onclick:()=>setState({view:"hist"})},"See all →"):null
+  );
+
+  return h("div",null,cards,budgetBar,h("div",{className:"grid2"},spendPanel,recentPanel));
+}
+
+function renderCharts(){
+  const now=new Date();
+  const months=[];
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({m:d.getMonth(),y:d.getFullYear(),lb:MO[d.getMonth()]});}
+  const data=months.map(({m,y,lb})=>{
+    const tx=state.txs.filter(t=>{const d=new Date(t.date);return d.getMonth()===m&&d.getFullYear()===y;});
+    const inc=tx.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
+    const exp=tx.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
+    return{lb,inc,exp,net:inc-exp};
+  });
+  const mx=Math.max(...data.flatMap(d=>[d.inc,d.exp]),1);
+
+  return h("div",{className:"panel"},
+    h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"16px"}},
+      h("span",{className:"ptitle",style:{margin:0}},"6-Month Overview"),
+      h("div",{style:{display:"flex",gap:"12px"}},
+        h("span",{style:{fontSize:"11px",color:T}},"█ Income"),
+        h("span",{style:{fontSize:"11px",color:P}},"█ Expenses")
+      )
+    ),
+    h("div",{className:"chartbar"},
+      ...data.map(({lb,inc,exp,net})=>
+        h("div",{className:"chartcol"},
+          h("div",{className:"chartbars"},
+            h("div",{style:{flex:"1",maxWidth:"18px",height:`${(inc/mx)*100}%`,minHeight:inc>0?"2px":"0",background:`linear-gradient(to top,${TD},${T})`,borderRadius:"3px 3px 0 0"}}),
+            h("div",{style:{flex:"1",maxWidth:"18px",height:`${(exp/mx)*100}%`,minHeight:exp>0?"2px":"0",background:`linear-gradient(to top,${PD},${P})`,borderRadius:"3px 3px 0 0"}})
+          ),
+          h("div",{style:{fontSize:"9px",color:net>=0?T:P,fontWeight:"700"}},(net>=0?"+":"")+fc(net)),
+          h("div",{style:{fontSize:"9px",color:"#4a6070"}},lb)
+        )
+      )
+    )
   );
 }
+
+function renderAdd(){
+  const f=state.form;
+  const isExp=f.type==="expense";
+  const ac=isExp?P:T;
+
+  return h("div",{className:"formcard"},
+    h("div",{style:{fontSize:"13px",letterSpacing:"0.15em",textTransform:"uppercase",marginBottom:"16px"}},"New Transaction"),
+    h("div",{className:"typetog"},
+      ...["expense","income"].map(tp=>
+        h("button",{
+          className:"typebtn",
+          style:f.type===tp?{background:tp==="expense"?"rgba(255,79,139,0.12)":"rgba(15,212,196,0.12)",borderColor:tp==="expense"?P:T,color:tp==="expense"?P:T}:{},
+          onclick:()=>setState({form:{...f,type:tp,cat:""}})
+        },tp==="expense"?"💸 Expense":"💵 Income")
+      )
+    ),
+    h("span",{className:"flabel"},"Category"),
+    h("div",{className:"catgrid"},
+      ...CATS[f.type].map(c=>
+        h("button",{
+          className:"catchip",
+          style:f.cat===c?{background:isExp?"rgba(255,79,139,0.15)":"rgba(15,212,196,0.15)",borderColor:ac,color:ac}:{},
+          onclick:()=>setState({form:{...f,cat:c}})
+        },IC[c]+" "+c)
+      )
+    ),
+    h("span",{className:"flabel"},"Amount"),
+    h("div",{className:"amtrow"},
+      h("span",{className:"amtsym",style:{color:ac}},"$"),
+      h("input",{type:"number",min:"0",step:"0.01",placeholder:"0.00",value:f.amt,className:"amtinput",oninput:e=>setState({form:{...f,amt:e.target.value}})})
+    ),
+    h("span",{className:"flabel"},"Date"),
+    h("input",{type:"date",value:f.date,onchange:e=>setState({form:{...f,date:e.target.value}})}),
+    h("span",{className:"flabel"},"Note (optional)"),
+    h("input",{type:"text",placeholder:"What was this for?",value:f.note,oninput:e=>setState({form:{...f,note:e.target.value}})}),
+    state.err?h("div",{className:"err"},state.err):null,
+    h("div",{className:"formbtns"},
+      h("button",{className:"cancelbtn",onclick:()=>setState({view:"dash",err:""})},"Cancel"),
+      h("button",{className:"savebtn",onclick:()=>{
+        if(!f.cat)return setState({err:"Pick a category."});
+        if(!f.amt||isNaN(+f.amt)||+f.amt<=0)return setState({err:"Enter a valid amount."});
+        const tx={type:f.type,category:f.cat,amount:parseFloat(f.amt),note:f.note,date:f.date,id:uid()};
+        const newTxs=[tx,...state.txs];
+        save(newTxs);
+        setState({txs:newTxs,form:{type:"expense",cat:"",amt:"",note:"",date:new Date().toISOString().slice(0,10)},err:"",view:"dash"});
+        showToast("Saved ✓");
+      }},"Save Transaction")
+    )
+  );
+}
+
+function renderHist(){
+  const filt=getFiltered();
+  const ml=`${MO[state.fm]} ${state.fy}`;
+  return h("div",{style:{maxWidth:"640px",margin:"8px auto"}},
+    h("div",{className:"clabel",style:{marginBottom:"14px"}},ml+" · "+filt.length+" transactions"),
+    filt.length===0?h("p",{style:{color:"#4a6070",fontSize:"12px"}},"No transactions."):null,
+    ...[...filt].sort((a,b)=>new Date(b.date)-new Date(a.date)).map(t=>
+      h("div",{className:"histrow",style:{borderLeft:`3px solid ${t.type==="income"?T:P}`}},
+        h("span",{style:{fontSize:"14px",width:"22px"}},IC[t.category]||"💳"),
+        h("div",{style:{flex:"1"}},
+          h("div",{style:{fontSize:"11px"}},t.category+(t.note?" · "+t.note:"")),
+          h("div",{style:{fontSize:"9px",color:"#4a6070",marginTop:"2px"}},t.date)
+        ),
+        h("span",{style:{fontSize:"12px",fontWeight:"700",color:t.type==="income"?T:P,minWidth:"70px",textAlign:"right"}},(t.type==="income"?"+":"-")+ff(t.amount)),
+        h("button",{className:"delbtn-small",onclick:()=>setState({del:t.id})},"✕")
+      )
+    )
+  );
+}
+
+function render(){
+  const {view,fm,fy,del,toast}=state;
+  const ml=`${MO[fm]} ${fy}`;
+  const app=document.getElementById("app");
+  app.innerHTML="";
+
+  const header=h("header",{className:"header"},
+    h("span",{className:"logo"},"◈ LEDGER"),
+    h("nav",null,
+      ...[["dash","Overview"],["charts","Charts"],["hist","History"]].map(([v,l])=>
+        h("button",{className:"nb"+(view===v?" on":""),onclick:()=>setState({view:v})},l)
+      ),
+      h("button",{className:"addbtn",onclick:()=>setState({view:"add",err:""})},"+ Add")
+    )
+  );
+
+  const monthRow=h("div",{className:"monthrow"},
+    h("button",{className:"arw",onclick:()=>{
+      if(fm===0)setState({fm:11,fy:fy-1});else setState({fm:fm-1});
+    }},"‹"),
+    h("span",{className:"ml"},ml),
+    h("button",{className:"arw",onclick:()=>{
+      if(fm===11)setState({fm:0,fy:fy+1});else setState({fm:fm+1});
+    }},"›")
+  );
+
+  let content;
+  if(view==="dash")content=renderDash();
+  else if(view==="charts")content=renderCharts();
+  else if(view==="add")content=renderAdd();
+  else content=renderHist();
+
+  const main=h("main",null,content);
+  app.appendChild(header);
+  app.appendChild(monthRow);
+  app.appendChild(main);
+
+  if(del){
+    app.appendChild(h("div",{className:"overlay"},
+      h("div",{className:"modal"},
+        h("p",{style:{margin:"0 0 20px",fontSize:"13px"}},"Delete this transaction?"),
+        h("div",{style:{display:"flex",gap:"10px"}},
+          h("button",{className:"cancelbtn",onclick:()=>setState({del:null})},"Cancel"),
+          h("button",{style:{flex:"1",background:`linear-gradient(135deg,${PD},${P})`,border:"none",color:"#fff",borderRadius:"8px",padding:"11px",fontWeight:"700",cursor:"pointer",fontSize:"11px",fontFamily:"inherit"},onclick:()=>{
+            const newTxs=state.txs.filter(t=>t.id!==del);
+            save(newTxs);
+            setState({txs:newTxs,del:null});
+            showToast("Deleted");
+          }},"Delete")
+        )
+      )
+    ));
+  }
+
+  if(toast){
+    app.appendChild(h("div",{className:"toast"},toast));
+  }
+}
+
+render();
+</script>
+</body>
+</html>
