@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEDGER — Personal Finance</title>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #080b12; color: #e2ede9; font-family: 'Courier Prime', 'Courier New', monospace; }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6) sepia(1) hue-rotate(140deg); }
+    input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: #0e1420; } ::-webkit-scrollbar-thumb { background: #1a2535; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <script type="text/babel">
+    const { useState, useMemo, useEffect, useRef } = React;
+    const TEAL="#0fd4c4",PINK="#ff4f8b",TEAL_D="#0a8f85",PINK_D="#c2285e",BG="#080b12",CARD="#0e1420",CARD2="#111927",BORDER="#1a2535",TEXT="#e2ede9",MUTED="#4a6070";
+    const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const CATEGORIES={income:["Salary","Freelance","Side Hustle","Gift","Other Income"],expense:["Housing","Food & Dining","Transport","Shopping","Entertainment","Health","Utilities","Subscriptions","Other"]};
+    const CAT_ICONS={"Salary":"💼","Freelance":"💻","Side Hustle":"🔥","Gift":"🎁","Other Income":"💰","Housing":"🏠","Food & Dining":"🍽️","Transport":"🚗","Shopping":"🛍️","Entertainment":"🎬","Health":"💊","Utilities":"⚡","Subscriptions":"📱","Other":"📦"};
+    const fmt=(n)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(n);
+    const fmtFull=(n)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n);
+    let _uid=Date.now(); const uid=()=>`t${_uid++}`;
+    const SAMPLE=[
+      {id:uid(),type:"income",category:"Salary",amount:3800,note:"Monthly pay",date:"2026-04-15"},
+      {id:uid(),type:"income",category:"Side Hustle",amount:420,note:"Writing income",date:"2026-04-18"},
+      {id:uid(),type:"expense",category:"Housing",amount:1250,note:"Rent",date:"2026-04-01"},
+      {id:uid(),type:"expense",category:"Food & Dining",amount:340,note:"Groceries + dining",date:"2026-04-10"},
+      {id:uid(),type:"expense",category:"Transport",amount:120,note:"Gas & parking",date:"2026-04-12"},
+      {id:uid(),type:"expense",category:"Subscriptions",amount:65,note:"Streaming + tools",date:"2026-04-05"},
+      {id:uid(),type:"expense",category:"Shopping",amount:210,note:"Clothing",date:"2026-04-20"},
+      {id:uid(),type:"expense",category:"Entertainment",amount:90,note:"Movies & outings",date:"2026-04-22"},
+      {id:uid(),type:"income",category:"Salary",amount:3800,note:"Monthly pay",date:"2026-03-15"},
+      {id:uid(),type:"income",category:"Freelance",amount:600,note:"Design gig",date:"2026-03-20"},
+      {id:uid(),type:"expense",category:"Housing",amount:1250,note:"Rent",date:"2026-03-01"},
+      {id:uid(),type:"expense",category:"Food & Dining",amount:290,note:"Groceries",date:"2026-03-12"},
+      {id:uid(),type:"expense",category:"Health",amount:180,note:"Doctor visit",date:"2026-03-18"},
+      {id:uid(),type:"expense",category:"Shopping",amount:320,note:"Home goods",date:"2026-03-25"},
+      {id:uid(),type:"income",category:"Salary",amount:3800,note:"Monthly pay",date:"2026-02-15"},
+      {id:uid(),type:"expense",category:"Housing",amount:1250,note:"Rent",date:"2026-02-01"},
+      {id:uid(),type:"expense",category:"Food & Dining",amount:310,note:"Groceries",date:"2026-02-10"},
+      {id:uid(),type:"expense",category:"Entertainment",amount:150,note:"Concert tickets",date:"2026-02-14"},
+      {id:uid(),type:"income",category:"Salary",amount:3800,note:"Monthly pay",date:"2026-01-15"},
+      {id:uid(),type:"income",category:"Gift",amount:200,note:"Birthday gift",date:"2026-01-08"},
+      {id:uid(),type:"expense",category:"Housing",amount:1250,note:"Rent",date:"2026-01-01"},
+      {id:uid(),type:"expense",category:"Shopping",amount:440,note:"New Year sales",date:"2026-01-05"},
+      {id:uid(),type:"expense",category:"Subscriptions",amount:65,note:"Annual renewals",date:"2026-01-10"},
+    ];
+    const SK="ledger_transactions_v1";
+    function loadTx(){try{const r=localStorage.getItem(SK);if(r)return JSON.parse(r);}catch(e){}return SAMPLE;}
+    function saveTx(t){try{localStorage.setItem(SK,JSON.stringify(t));}catch(e){}}
+
+    function MonthlyChart({transactions}){
+      const now=new Date(),months=[];
+      for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({m:d.getMonth(),y:d.getFullYear(),label:MONTHS[d.getMonth()]});}
+      const data=months.map(({m,y,label})=>{
+        const txs=transactions.filter(t=>{const d=new Date(t.date);return d.getMonth()===m&&d.getFullYear()===y;});
+        const income=txs.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
+        const expenses=txs.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
+        return{label,income,expenses,net:income-expenses};
+      });
+      const maxVal=Math.max(...data.flatMap(d=>[d.income,d.expenses]),1),chartH=140;
+      return(
+        <div style={{background:CARD,borderRadius:16,padding:"22px 24px",border:`1px solid ${BORDER}`}}>
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:20}}>
+            <h3 style={{margin:0,fontSize:11,letterSpacing:"0.18em",textTransform:"uppercase",color:MUTED}}>6-Month Overview</h3>
+            <div style={{display:"flex",gap:16}}>
+              {[{c:TEAL,l:"Income"},{c:PINK,l:"Expenses"}].map(({c,l})=>(
+                <div key={l} style={{display:"flex",alignItems:"center",gap:6}}>
+                  <div style={{width:8,height:8,borderRadius:2,background:c}}/><span style={{fontSize:11,color:MUTED}}>{l}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div style={{display:"flex",alignItems:"flex-end",gap:10,height:chartH,paddingBottom:24,position:"relative"}}>
+            {[0.25,0.5,0.75,1].map(r=>(
+              <div key={r} style={{position:"absolute",left:0,right:0,bottom:24+r*(chartH-24),borderTop:`1px dashed ${BORDER}`,pointerEvents:"none"}}>
+                <span style={{position:"absolute",right:0,top:-8,fontSize:9,color:MUTED}}>{fmt(maxVal*r)}</span>
+              </div>
+            ))}
+            {data.map(({label,income,expenses})=>(
+              <div key={label} style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",height:"100%",justifyContent:"flex-end"}}>
+                <div style={{width:"100%",display:"flex",gap:3,alignItems:"flex-end",justifyContent:"center",height:chartH-24}}>
+                  <div style={{flex:1,maxWidth:22,height:`${(income/maxVal)*100}%`,minHeight:income>0?3:0,background:`linear-gradient(to top,${TEAL_D},${TEAL})`,borderRadius:"4px 4px 0 0",position:"relative"}}>
+                    {income>0&&<div style={{position:"absolute",top:-18,left:"50%",transform:"translateX(-50%)",fontSize:8,color:TEAL,whiteSpace:"nowrap"}}>{fmt(income)}</div>}
+                  </div>
+                  <div style={{flex:1,maxWidth:22,height:`${(expenses/maxVal)*100}%`,minHeight:expenses>0?3:0,background:`linear-gradient(to top,${PINK_D},${PINK})`,borderRadius:"4px 4px 0 0",position:"relative"}}>
+                    {expenses>0&&<div style={{position:"absolute",top:-18,left:"50%",transform:"translateX(-50%)",fontSize:8,color:PINK,whiteSpace:"nowrap"}}>{fmt(expenses)}</div>}
+                  </div>
+                </div>
+                <div style={{fontSize:10,color:MUTED,marginTop:6}}>{label}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{display:"flex",gap:6,marginTop:8,borderTop:`1px solid ${BORDER}`,paddingTop:14}}>
+            {data.map(({label,net})=>(
+              <div key={label} style={{flex:1,textAlign:"center"}}>
+                <div style={{fontSize:9,color:net>=0?TEAL:PINK,fontWeight:700}}>{net>=0?"+":""}{fmt(net)}</div>
+                <div style={{fontSize:8,color:MUTED,marginTop:2}}>net</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function App(){
+      const [transactions,setTransactions]=useState(loadTx);
+      const [view,setView]=useState("dashboard");
+      const [filterMonth,setFilterMonth]=useState(new Date().getMonth());
+      const [filterYear,setFilterYear]=useState(new Date().getFullYear());
+      const [form,setForm]=useState({type:"expense",category:"",amount:"",note:"",date:new Date().toISOString().slice(0,10)});
+      const [formError,setFormError]=useState("");
+      const [deleteId,setDeleteId]=useState(null);
+      const [toast,setToast]=useState("");
+      const toastTimer=useRef(null);
+      useEffect(()=>{saveTx(transactions);},[transactions]);
+      const showToast=(msg)=>{setToast(msg);clearTimeout(toastTimer.current);toastTimer.current=setTimeout(()=>setToast(""),2500);};
+      const filtered=useMemo(()=>transactions.filter(t=>{const d=new Date(t.date);return d.getMonth()===filterMonth&&d.getFullYear()===filterYear;}),[transactions,filterMonth,filterYear]);
+      const totalIncome=filtered.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
+      const totalExpenses=filtered.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
+      const net=totalIncome-totalExpenses,savingsRate=totalIncome>0?Math.round((net/totalIncome)*100):0;
+      const budgetPct=totalIncome>0?Math.min((totalExpenses/totalIncome)*100,100):0;
+      const expByCat=useMemo(()=>{const m={};filtered.filter(t=>t.type==="expense").forEach(t=>{m[t.category]=(m[t.category]||0)+t.amount;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);},[filtered]);
+      const handleAdd=()=>{
+        if(!form.category)return setFormError("Pick a category.");
+        if(!form.amount||isNaN(+form.amount)||+form.amount<=0)return setFormError("Enter a valid amount.");
+        if(!form.date)return setFormError("Pick a date.");
+        setTransactions(prev=>[{...form,amount:parseFloat(form.amount),id:uid()},...prev]);
+        setForm({type:"expense",category:"",amount:"",note:"",date:new Date().toISOString().slice(0,10)});
+        setFormError("");setView("dashboard");showToast("Transaction saved ✓");
+      };
+      const handleDelete=(id)=>{setTransactions(prev=>prev.filter(t=>t.id!==id));setDeleteId(null);showToast("Transaction deleted");};
+      const prevMonth=()=>{if(filterMonth===0){setFilterMonth(11);setFilterYear(y=>y-1);}else setFilterMonth(m=>m-1);};
+      const nextMonth=()=>{if(filterMonth===11){setFilterMonth(0);setFilterYear(y=>y+1);}else setFilterMonth(m=>m+1);};
+      const recentTx=[...filtered].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5);
+      const monthLabel=`${MONTHS[filterMonth]} ${filterYear}`;
+      return(
+        <div style={{minHeight:"100vh",background:BG,color:TEXT,fontFamily:"'Courier Prime','Courier New',monospace",paddingBottom:60,backgroundImage:`radial-gradient(ellipse 80% 40% at 50% -10%, rgba(15,212,196,0.07) 0%, transparent 70%)`}}>
+          <div style={{position:"fixed",top:-120,right:-80,width:320,height:320,borderRadius:"50%",background:`radial-gradient(circle,rgba(255,79,139,0.12) 0%,transparent 70%)`,pointerEvents:"none",zIndex:0}}/>
+          <div style={{position:"fixed",bottom:-100,left:-60,width:280,height:280,borderRadius:"50%",background:`radial-gradient(circle,rgba(15,212,196,0.09) 0%,transparent 70%)`,pointerEvents:"none",zIndex:0}}/>
+          <header style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"18px 28px 14px",borderBottom:`1px solid ${BORDER}`,position:"sticky",top:0,background:"rgba(8,11,18,0.92)",backdropFilter:"blur(12px)",zIndex:20}}>
+            <div style={{display:"flex",alignItems:"center",gap:10}}>
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                <polygon points="11,2 20,7 20,15 11,20 2,15 2,7" stroke={TEAL} strokeWidth="1.5" fill="none"/>
+                <polygon points="11,6 16,9 16,13 11,16 6,13 6,9" fill={TEAL} fillOpacity="0.2"/>
+                <circle cx="11" cy="11" r="2" fill={PINK}/>
+              </svg>
+              <span style={{fontSize:17,fontWeight:700,letterSpacing:"0.22em",color:TEXT}}>LEDGER</span>
+            </div>
+            <nav style={{display:"flex",alignItems:"center",gap:8}}>
+              {[["dashboard","Overview"],["charts","Charts"],["history","History"]].map(([v,label])=>(
+                <button key={v} onClick={()=>setView(v)} style={{background:view===v?CARD2:"none",border:"none",borderBottom:`2px solid ${view===v?TEAL:"transparent"}`,color:view===v?TEXT:MUTED,cursor:"pointer",fontSize:12,letterSpacing:"0.1em",textTransform:"uppercase",padding:"6px 12px",borderRadius:6,fontFamily:"inherit"}}>{label}</button>
+              ))}
+              <button onClick={()=>{setView("add");setFormError("");}} style={{background:`linear-gradient(135deg,${TEAL},${TEAL_D})`,color:BG,border:"none",borderRadius:8,padding:"8px 18px",fontWeight:700,fontSize:12,cursor:"pointer",letterSpacing:"0.08em",fontFamily:"inherit",boxShadow:`0 0 16px rgba(15,212,196,0.3)`}}>+ Add</button>
+            </nav>
+          </header>
+          <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:20,padding:"16px 0 8px"}}>
+            <button onClick={prevMonth} style={{background:"none",border:`1px solid ${BORDER}`,color:TEAL,borderRadius:6,width:34,height:34,fontSize:18,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>&#8249;</button>
+            <span style={{fontSize:14,letterSpacing:"0.2em",textTransform:"uppercase",minWidth:130,textAlign:"center",color:TEXT}}>{monthLabel}</span>
+            <button onClick={nextMonth} style={{background:"none",border:`1px solid ${BORDER}`,color:TEAL,borderRadius:6,width:34,height:34,fontSize:18,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>&#8250;</button>
+          </div>
+          <main style={{maxWidth:940,margin:"0 auto",padding:"8px 20px",position:"relative",zIndex:1}}>
+            {view==="dashboard"&&(
+              <div style={{display:"flex",flexDirection:"column",gap:18}}>
+                <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:12}}>
+                  {[{label:"Income",val:totalIncome,f:fmtFull,color:TEAL},{label:"Expenses",val:totalExpenses,f:fmtFull,color:PINK},{label:"Net",val:net,f:fmtFull,color:net>=0?TEAL:PINK},{label:"Savings Rate",val:savingsRate,f:v=>`${v}%`,color:"#c5a3ff"}].map(({label,val,f,color})=>(
+                    <div key={label} style={{background:CARD,borderRadius:14,padding:"18px 16px",border:`1px solid ${BORDER}`,borderTop:`2px solid ${color}`}}>
+                      <div style={{fontSize:10,letterSpacing:"0.18em",textTransform:"uppercase",color:MUTED,marginBottom:10}}>{label}</div>
+                      <div style={{fontSize:20,fontWeight:700,color}}>{f(val)}</div>
+                    </div>
+                  ))}
+                </div>
+                {totalIncome>0&&(
+                  <div style={{background:CARD,borderRadius:14,padding:"16px 20px",border:`1px solid ${BORDER}`}}>
+                    <div style={{display:"flex",justifyContent:"space-between",marginBottom:10}}>
+                      <span style={{fontSize:10,letterSpacing:"0.15em",textTransform:"uppercase",color:MUTED}}>Budget Used</span>
+                      <span style={{fontSize:11,color:budgetPct>85?PINK:budgetPct>65?"#ffd166":TEAL}}>{Math.round(budgetPct)}% · {fmtFull(totalIncome-totalExpenses)} remaining</span>
+                    </div>
+                    <div style={{height:5,background:BORDER,borderRadius:99,overflow:"hidden"}}>
+                      <div style={{height:"100%",borderRadius:99,width:`${budgetPct}%`,transition:"width .5s ease",background:budgetPct>85?`linear-gradient(90deg,${PINK_D},${PINK})`:budgetPct>65?`linear-gradient(90deg,#c07d00,#ffd166)`:`linear-gradient(90deg,${TEAL_D},${TEAL})`}}/>
+                    </div>
+                  </div>
+                )}
+                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
+                  <div style={{background:CARD,borderRadius:14,padding:"20px",border:`1px solid ${BORDER}`}}>
+                    <h3 style={{margin:"0 0 18px",fontSize:10,letterSpacing:"0.18em",textTransform:"uppercase",color:MUTED}}>Spending Breakdown</h3>
+                    {expByCat.length===0&&<p style={{color:MUTED,fontSize:13}}>No expenses this month.</p>}
+                    {expByCat.map(([cat,amt])=>(
+                      <div key={cat} style={{display:"flex",alignItems:"center",gap:10,marginBottom:13}}>
+                        <span style={{fontSize:16,width:26,textAlign:"center"}}>{CAT_ICONS[cat]||"📦"}</span>
+                        <div style={{flex:1}}>
+                          <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
+                            <span style={{fontSize:12}}>{cat}</span><span style={{fontSize:12,color:MUTED}}>{fmtFull(amt)}</span>
+                          </div>
+                          <div style={{height:3,background:BORDER,borderRadius:99}}>
+                            <div style={{height:"100%",width:`${Math.min((amt/totalExpenses)*100,100)}%`,background:`linear-gradient(90deg,${PINK_D},${PINK})`,borderRadius:99}}/>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{background:CARD,borderRadius:14,padding:"20px",border:`1px solid ${BORDER}`}}>
+                    <h3 style={{margin:"0 0 18px",fontSize:10,letterSpacing:"0.18em",textTransform:"uppercase",color:MUTED}}>Recent</h3>
+                    {recentTx.length===0&&<p style={{color:MUTED,fontSize:13}}>No transactions this month.</p>}
+                    {recentTx.map(t=>(
+                      <div key={t.id} style={{display:"flex",alignItems:"center",gap:10,marginBottom:14}}>
+                        <span style={{fontSize:16,width:26,textAlign:"center"}}>{CAT_ICONS[t.category]||"💳"}</span>
+                        <div style={{flex:1}}><div style={{fontSize:12}}>{t.category}</div><div style={{fontSize:10,color:MUTED}}>{t.note||t.date}</div></div>
+                        <span style={{fontSize:13,fontWeight:700,color:t.type==="income"?TEAL:PINK}}>{t.type==="income"?"+":"-"}{fmtFull(t.amount)}</span>
+                      </div>
+                    ))}
+                    {filtered.length>5&&<button onClick={()=>setView("history")} style={{background:"none",border:"none",color:TEAL,cursor:"pointer",fontSize:11,letterSpacing:"0.1em",padding:0,fontFamily:"inherit"}}>See all →</button>}
+                  </div>
+                </div>
+              </div>
+            )}
+            {view==="charts"&&(
+              <div style={{display:"flex",flexDirection:"column",gap:18}}>
+                <MonthlyChart transactions={transactions}/>
+                <div style={{background:CARD,borderRadius:16,padding:"22px 24px",border:`1px solid ${BORDER}`}}>
+                  <h3 style={{margin:"0 0 20px",fontSize:10,letterSpacing:"0.18em",textTransform:"uppercase",color:MUTED}}>Net Savings — Last 6 Months</h3>
+                  {(()=>{
+                    const now=new Date();
+                    const months=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);return{m:d.getM
